@@ -9,7 +9,6 @@
 Speed tests · Wi-Fi analyzer · Diagnostics · DNS tools · Security checks
 
 [![Release](https://img.shields.io/github/v/release/Zykrave/WIFUMI?style=flat-square&color=0E9F8E&label=release)](https://github.com/Zykrave/WIFUMI/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/Zykrave/WIFUMI/ci.yml?branch=main&style=flat-square&label=build)](https://github.com/Zykrave/WIFUMI/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-1A1714?style=flat-square)](LICENSE)
 [![Min SDK](https://img.shields.io/badge/Android-7.0%2B-0E9F8E?style=flat-square&logo=android&logoColor=white)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-6E665B?style=flat-square&logo=kotlin&logoColor=white)](#tech-stack)
@@ -154,41 +153,34 @@ To build without the update checker (for example, for F-Droid):
 
 ### One-time setup
 
-1. Create a release keystore. Back it up somewhere safe. If you lose it, existing users can't update in place.
-   ```bash
-   keytool -genkeypair -v -keystore release.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
-   ```
-2. Encode it:
-   ```bash
-   base64 -w 0 release.jks > release.jks.b64
-   ```
-3. In **Settings → Secrets and variables → Actions**, add:
+Create a release keystore and back it up somewhere safe. If you lose it, existing users can't update in place.
 
-   | Secret | Value |
-   |---|---|
-   | `KEYSTORE_BASE64` | Contents of `release.jks.b64` |
-   | `STORE_PASSWORD` | Keystore password |
-   | `KEY_PASSWORD` | Key password |
-   | `KEY_ALIAS` | Key alias (optional, defaults to `upload`) |
+```bash
+keytool -genkeypair -v -keystore release.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+```
 
-### Publishing a release
+Never commit it. `.gitignore` already blocks `*.jks` and `*.keystore`.
 
-1. In `app/build.gradle.kts`, increase `versionCode` by 1 and set the new `versionName`.
-2. Commit, then tag and push:
-   ```bash
-   git tag v1.0.1
-   git push origin v1.0.1
-   ```
-3. GitHub Actions checks the tag and version code, builds the signed APK and its `.sha256` file, and publishes the release. Installed apps then show the update popup.
-
-### Local signed build
+### Build a signed APK
 
 ```bash
 export KEYSTORE_PATH=/path/to/release.jks STORE_PASSWORD=... KEY_PASSWORD=... KEY_ALIAS=upload
 ./gradlew :app:assembleRelease
 ```
 
-Without these variables, `assembleRelease` builds an unsigned APK.
+The APK is saved to `app/build/outputs/apk/release/app-release.apk`. Without these variables, `assembleRelease` builds an unsigned APK.
+
+### Publishing a release
+
+1. In `app/build.gradle.kts`, increase `versionCode` by 1 and set the new `versionName`.
+2. Build the signed APK (above) and rename it to `WIFUMI-vX.Y.Z-universal.apk`.
+3. Create a checksum file:
+   ```bash
+   sha256sum WIFUMI-vX.Y.Z-universal.apk > WIFUMI-vX.Y.Z-universal.apk.sha256
+   ```
+4. On GitHub, create a new release with the tag `vX.Y.Z` (it must match `versionName`) and upload both files.
+
+Installed copies of WIFUMI then show the update popup. Always sign with the same keystore, or the update won't install.
 
 </details>
 
