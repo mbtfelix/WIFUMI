@@ -1,0 +1,136 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1000"
+    android:viewportHeight="1000">
+    <!-- Outer Wi-Fi Arc -->
+    <path
+        android:pathData="M 159.64,465.54 A 458,458 0 0,1 840.36,465.54 A 34,34 0 0,1 789.83,511.04 A 390,390 0 0,0 210.17,511.04 A 34,34 0 0,1 159.64,465.54 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="200"
+                android:startY="200"
+                android:endX="800"
+                android:endY="520"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFDF9"/>
+                <item android:offset="0.5" android:color="#FAF1E6"/>
+                <item android:offset="1.0" android:color="#ECD3B6"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Middle Wi-Fi Arc -->
+    <path
+        android:pathData="M 257.73,553.86 A 326,326 0 0,1 742.27,553.86 A 36,36 0 0,1 688.76,602.04 A 254,254 0 0,0 311.24,602.04 A 36,36 0 0,1 257.73,553.86 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="260"
+                android:startY="380"
+                android:endX="740"
+                android:endY="610"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFDF9"/>
+                <item android:offset="0.5" android:color="#FAF1E6"/>
+                <item android:offset="1.0" android:color="#ECD3B6"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Inner Wi-Fi Arc -->
+    <path
+        android:pathData="M 354.34,640.85 A 196,196 0 0,1 645.66,640.85 A 38,38 0 0,1 589.18,691.70 A 120,120 0 0,0 410.82,691.70 A 38,38 0 0,1 354.34,640.85 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="350"
+                android:startY="520"
+                android:endX="650"
+                android:endY="700"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFDF9"/>
+                <item android:offset="0.5" android:color="#FAF1E6"/>
+                <item android:offset="1.0" android:color="#ECD3B6"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Pearl Core Dot -->
+    <path
+        android:pathData="M 440,772 A 60,60 0 1,0 560,772 A 60,60 0 1,0 440,772 Z"
+        android:fillColor="#FAF0E4"
+        android:strokeWidth="3.2"
+        android:strokeColor="#8E6A49"/>
+    <!-- Left Orbital Swoosh -->
+    <path
+        android:pathData="M 240,584 C 120,658 74,750 118,812 C 162,874 296,854 430,801 C 295,836 174,844 140,788 C 108,734 146,654 240,584 Z"
+        android:fillColor="#F7EBDC"
+        android:strokeWidth="2.4"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"/>
+    <!-- Right Lower Swoosh -->
+    <path
+        android:pathData="M 560,772 C 628,748 696,718 756,682 C 696,726 628,758 560,776 Z"
+        android:fillColor="#F7EBDC"
+        android:strokeWidth="2.2"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"/>
+    <!-- Right Upper Swoosh -->
+    <path
+        android:pathData="M 842,260 C 948,258 982,332 950,408 C 920,478 848,534 782,574 C 844,522 908,466 932,402 C 956,336 924,274 842,260 Z"
+        android:fillColor="#F7EBDC"
+        android:strokeWidth="2.4"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"/>
+    <!-- Four-Point Sparkle -->
+    <path
+        android:pathData="M 808,136 C 812,192 824,210 872,218 C 824,226 812,244 808,298 C 804,244 792,226 746,218 C 792,210 804,192 808,136 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"/>
+    <!-- Sakura Petals -->
+    <path
+        android:pathData="M 656,264 C 662,224 686,196 728,192 L 718,214 L 738,210 C 728,242 696,254 656,264 Z"
+        android:fillColor="#F9EFE2"
+        android:strokeWidth="2.2"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M 328,774 C 298,738 260,714 212,714 L 226,728 L 208,730 C 220,772 266,798 328,774 Z"
+        android:fillColor="#F9EFE2"
+        android:strokeWidth="2.2"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M 774,692 C 778,644 806,604 864,584 L 852,608 L 872,606 C 864,652 822,676 774,692 Z"
+        android:fillColor="#F9EFE2"
+        android:strokeWidth="2.2"
+        android:strokeColor="#8E6A49"
+        android:strokeLineJoin="round"/>
+    <!-- Specular Highlights -->
+    <path
+        android:pathData="M 215.27,444.46 A 434,434 0 0,1 276.47,399.99"
+        android:strokeWidth="13"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M 307.16,542.19 A 300,300 0 0,1 350.00,512.19"
+        android:strokeWidth="14"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M 394.27,641.44 A 168,168 0 0,1 421.13,623.66"
+        android:strokeWidth="14"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeLineCap="round"/>
+</vector>

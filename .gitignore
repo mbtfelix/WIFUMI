@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────
+# Gradle
+# ─────────────────────────────────────────────
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# ─────────────────────────────────────────────
+# Android Studio / IntelliJ
+# ─────────────────────────────────────────────
+*.iml
+*.ipr
+*.iws
+.idea/
+.navigation/
+captures/
+out/
+
+# ─────────────────────────────────────────────
+# Local configuration
+# ─────────────────────────────────────────────
+local.properties
+.env
+.env.*
+
+# ─────────────────────────────────────────────
+# Signing material — never commit
+# ─────────────────────────────────────────────
+*.jks
+*.keystore
+*.p12
+*.b64
+keystore.properties
+signing.properties
+
+# ─────────────────────────────────────────────
+# Build outputs
+# ─────────────────────────────────────────────
+*.apk
+*.aab
+*.ap_
+*.dex
+/dist/
+/app/release/
+/app/debug/
+output-metadata.json
+
+# ─────────────────────────────────────────────
+# Native / CMake
+# ─────────────────────────────────────────────
+.externalNativeBuild/
+.cxx/
+
+# ─────────────────────────────────────────────
+# Logs & crash dumps
+# ─────────────────────────────────────────────
+*.log
+hs_err_pid*
+replay_pid*
+
+# ─────────────────────────────────────────────
+# OS & editor files
+# ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.fleet/

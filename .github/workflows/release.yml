@@ -1,0 +1,155 @@
+name: Release Signed APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Verify & Publish GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Validate tag format, versionName match, and versionCode bump
+        id: version_check
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' must follow vMAJOR.MINOR.PATCH (optional -prerelease), e.g. v1.2.0 or v1.2.0-beta.1"
+            exit 1
+          fi
+
+          TAG_VERSION="${TAG#v}"
+          GRADLE_VERSION_NAME=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          GRADLE_VERSION_CODE=$(grep -E '^\s*versionCode\s*=' app/build.gradle.kts | head -n1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')
+
+          echo "Git tag: ${TAG} (normalized: ${TAG_VERSION})"
+          echo "Gradle versionName: ${GRADLE_VERSION_NAME}"
+          echo "Gradle versionCode: ${GRADLE_VERSION_CODE}"
+
+          if [[ "$TAG_VERSION" != "$GRADLE_VERSION_NAME" ]]; then
+            echo "::error::Tag version (${TAG_VERSION}) does not match app/build.gradle.kts versionName (${GRADLE_VERSION_NAME})."
+            exit 1
+          fi
+
+          if [[ -z "$GRADLE_VERSION_CODE" || "$GRADLE_VERSION_CODE" -lt 1 ]]; then
+            echo "::error::Invalid versionCode in app/build.gradle.kts."
+            exit 1
+          fi
+
+          PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -Fxv "$TAG" | head -n1 || true)
+          if [[ -n "$PREV_TAG" ]]; then
+            PREV_VERSION_CODE=$(git show "${PREV_TAG}:app/build.gradle.kts" | grep -E '^\s*versionCode\s*=' | head -n1 | sed -E 's/[^0-9]*([0-9]+).*/\1/' || true)
+            if [[ -n "$PREV_VERSION_CODE" && "$GRADLE_VERSION_CODE" -le "$PREV_VERSION_CODE" ]]; then
+              echo "::error::versionCode (${GRADLE_VERSION_CODE}) must be greater than previous tag ${PREV_TAG} versionCode (${PREV_VERSION_CODE})."
+              exit 1
+            fi
+            echo "Verified versionCode bump: ${PREV_VERSION_CODE} -> ${GRADLE_VERSION_CODE} (previous tag: ${PREV_TAG})"
+          fi
+
+          IS_PRERELEASE="false"
+          if [[ "$TAG_VERSION" == *"-"* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${GRADLE_VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Decode release signing keystore
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${KEYSTORE_BASE64}" || -z "${STORE_PASSWORD}" || -z "${KEY_PASSWORD}" ]]; then
+            echo "::error::Missing required signing secrets (KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD). Every release must be signed with the same keystore for in-place updates."
+            exit 1
+          fi
+          echo "${KEYSTORE_BASE64}" | base64 --decode > "${GITHUB_WORKSPACE}/release.jks"
+
+      - name: Build signed universal release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/release.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease
+
+      - name: Prepare versioned APK and SHA-256 checksum
+        id: artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version_check.outputs.version }}"
+          APK_SOURCE="app/build/outputs/apk/release/app-release.apk"
+          APK_NAME="WIFUMI-v${VERSION}-universal.apk"
+          SHA_NAME="${APK_NAME}.sha256"
+
+          if [[ ! -f "$APK_SOURCE" ]]; then
+            echo "::error::Expected release APK not found at ${APK_SOURCE}"
+            exit 1
+          fi
+
+          mkdir -p dist
+          cp "$APK_SOURCE" "dist/${APK_NAME}"
+          (cd dist && sha256sum "${APK_NAME}" > "${SHA_NAME}")
+
+          SHA_HASH=$(awk '{print $1}' "dist/${SHA_NAME}")
+          echo "apk_path=dist/${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha_path=dist/${SHA_NAME}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA_HASH}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version_check.outputs.tag }}
+          name: WIFUMI ${{ steps.version_check.outputs.tag }}
+          prerelease: ${{ steps.version_check.outputs.is_prerelease == 'true' }}
+          generate_release_notes: true
+          body: |
+            ### Verification
+            - **Artifact:** `${{ steps.artifacts.outputs.apk_name }}`
+            - **SHA-256:** `${{ steps.artifacts.outputs.sha256 }}`
+            - **Version Code:** `${{ steps.version_check.outputs.version_code }}`
+
+            *Signed with the official WIFUMI release keystore so existing installs can update cleanly in place.*
+          files: |
+            ${{ steps.artifacts.outputs.apk_path }}
+            ${{ steps.artifacts.outputs.sha_path }}
+
+      - name: Clean up decoded keystore
+        if: always()
+        shell: bash
+        run: rm -f "${GITHUB_WORKSPACE}/release.jks"
